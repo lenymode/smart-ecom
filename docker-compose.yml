@@ -1,0 +1,35 @@
+
+services:
+  smart-ecom:
+    build:
+      context: .
+      dockerfile: .docker/Dockerfile
+    image: smart-ecom:php-8.4
+    container_name: smart-ecom
+    working_dir: /var/www/html
+    ports:
+      - 9002:9000
+      - 51734:5173
+    volumes:
+      - ./:/var/www/html
+      - ./vendor:/var/www/html/vendor
+      - ./node_modules:/var/www/html/node_modules
+    networks:
+      - nex-network
+
+  ecom-nginx:
+    image: nginx:latest
+    container_name: ecom-nginx
+    ports:
+      - 8030:80
+    volumes:
+      - ./:/var/www/html
+      - ./.docker/nginx/nginx.conf:/etc/nginx/conf.d/default.conf
+    networks:
+      - nex-network
+    depends_on:
+      - smart-ecom
+
+networks:
+  nex-network:
+    external: true
